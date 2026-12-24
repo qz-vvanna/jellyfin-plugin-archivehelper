@@ -1,0 +1,375 @@
+<div data-role="page" class="page type-interior pluginConfigurationPage archivePage">
+<style>
+  .archivePage{
+    --bg:#0e1117; --card:#1a1f29; --card2:#232936; --line:#2b3341;
+    --cyan:#22d3ee; --text:#e6edf5; --dim:#8b98ab; --danger:#f87171;
+    background:var(--bg); color:var(--text); display:block; min-height:100%;
+    font-family:system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    padding:0; margin:0
+  }
+  .archivePage *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+
+  .archivePage header{padding:12px 14px 8px;border-bottom:1px solid var(--line);
+    background:rgba(14,17,23,.97);position:sticky;top:0;z-index:5}
+  .archivePage .titlerow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .archivePage h1{font-size:17px;margin:0;font-weight:600;letter-spacing:.3px;color:var(--text)}
+  .archivePage .ver{font-size:10px;font-weight:400;color:var(--dim);border:1px solid var(--line);
+    border-radius:5px;padding:1px 4px;margin-left:6px;vertical-align:middle}
+  .archivePage .pill{font-size:12px;color:var(--cyan);border:1px solid rgba(34,211,238,.35);
+    background:rgba(34,211,238,.08);padding:3px 9px;border-radius:999px;white-space:nowrap}
+  .archivePage .pillrow{display:flex;gap:6px;align-items:center}
+  .archivePage .pill.trash{color:var(--danger);border-color:rgba(248,113,113,.4);
+    background:rgba(248,113,113,.1);cursor:pointer}
+  .archivePage .pill.dup{color:#fb923c;border-color:rgba(251,146,60,.4);
+    background:rgba(251,146,60,.1);cursor:pointer}
+  .archivePage .sub{font-size:11px;color:var(--dim);margin-top:5px;word-break:break-all;line-height:1.4}
+
+  .archivePage .filters{display:flex;gap:8px;margin-top:10px;overflow-x:auto;padding-bottom:2px}
+  .archivePage .chip{flex:0 0 auto;font-size:13px;padding:6px 14px;border-radius:999px;
+    border:1px solid var(--line);background:var(--card);color:var(--dim);cursor:pointer}
+  .archivePage .chip.active{background:rgba(34,211,238,.14);border-color:rgba(34,211,238,.55);color:var(--cyan)}
+
+  .archivePage main{padding:10px 10px 16px;display:block}
+  .archivePage .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+  @media(min-width:560px){.archivePage .grid{grid-template-columns:repeat(5,1fr)}}
+  @media(min-width:820px){.archivePage .grid{grid-template-columns:repeat(7,1fr)}}
+
+  .archivePage .cell{position:relative;aspect-ratio:1/1;border-radius:10px;overflow:hidden;
+    background:var(--card2);border:2px solid transparent;cursor:pointer}
+  @supports not (aspect-ratio: 1 / 1){
+    .archivePage .cell{height:0;padding-top:100%}
+    .archivePage .cell>*{position:absolute}
+    .archivePage .cell img{top:0;left:0}
+  }
+  .archivePage .cell img{width:100%;height:100%;object-fit:cover;display:block;background:#12161d}
+  .archivePage .cell .badge{position:absolute;right:5px;top:5px;width:20px;height:20px;border-radius:50%;
+    border:2px solid rgba(255,255,255,.55);background:rgba(0,0,0,.35);display:flex;
+    align-items:center;justify-content:center;font-size:13px;color:transparent}
+  .archivePage .cell.sel{border-color:var(--cyan)}
+  .archivePage .cell.dup{border-color:rgba(251,146,60,.55)}
+  .archivePage .duptag{position:absolute;left:5px;top:5px;font-size:10px;font-weight:700;
+    padding:2px 5px;border-radius:6px;background:rgba(251,146,60,.9);color:#1a1206;z-index:2}
+  .archivePage .cell.sel .badge{background:var(--cyan);border-color:var(--cyan);color:#04161a;font-weight:700}
+  .archivePage .cell.sel img{filter:brightness(.62)}
+  .archivePage .vtag{position:absolute;left:5px;bottom:5px;font-size:10px;padding:2px 6px;border-radius:6px;
+    background:rgba(0,0,0,.6);color:#dfe8f3}
+  .archivePage .play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    font-size:22px;color:rgba(255,255,255,.75);pointer-events:none;
+    text-shadow:0 1px 6px rgba(0,0,0,.9)}
+
+  .archivePage .empty{text-align:center;color:var(--dim);font-size:13px;padding:60px 20px;line-height:1.8}
+
+  .archivePage .notice{display:none;margin:24px 6px;padding:18px 16px;border:1px solid var(--line);
+    border-radius:12px;background:var(--card);color:var(--dim);font-size:13.5px;line-height:1.9;text-align:center}
+  .archivePage .notice.err{border-color:rgba(248,113,113,.45);color:#fecaca;background:#1d1418}
+  .archivePage .notice button{margin-top:12px;background:rgba(34,211,238,.14);
+    border:1px solid rgba(34,211,238,.5);color:var(--cyan);border-radius:9px;
+    padding:9px 18px;font-size:13px;cursor:pointer}
+
+  .archivePage .bar{position:sticky;bottom:0;left:0;right:0;background:rgba(20,24,32,.99);
+    border-top:1px solid var(--line);padding:10px 12px;z-index:6}
+  .archivePage .bar1{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--dim);margin-bottom:8px}
+  .archivePage .bar1 b{color:var(--cyan);font-size:15px}
+  .archivePage .link{background:none;border:none;color:var(--cyan);font-size:13px;padding:2px 4px;cursor:pointer}
+  .archivePage .link.danger{color:var(--danger)}
+  .archivePage .spacer{flex:1}
+  .archivePage .bar2{display:flex;gap:8px}
+  .archivePage select{flex:1;min-width:0;background:var(--card2);color:var(--text);
+    border:1px solid var(--line);border-radius:10px;padding:10px;font-size:14px;appearance:none}
+  .archivePage .primary{flex:0 0 auto;background:linear-gradient(135deg,#22d3ee,#0ea5b7);color:#04161a;
+    border:none;border-radius:10px;padding:10px 18px;font-size:14px;font-weight:700;cursor:pointer}
+  .archivePage .primary:disabled{opacity:.42}
+  .archivePage .primary.busy{background:#334155;color:#9fb0c5}
+
+  .archivePage .toast{position:fixed;left:50%;bottom:120px;transform:translateX(-50%) translateY(12px);
+    background:#0b1220;border:1px solid var(--line);color:var(--text);padding:10px 16px;
+    border-radius:10px;font-size:13px;opacity:0;transition:.22s;pointer-events:none;z-index:9;
+    max-width:86vw}
+  .archivePage .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .archivePage .toast.err{border-color:rgba(248,113,113,.5);color:#fecaca}
+</style>
+
+<header>
+  <div class="titlerow">
+    <h1>分类归档<span class="ver">v6</span></h1>
+    <div class="pillrow">
+      <span class="pill trash" id="trashPill" style="display:none">废片 0</span>
+      <span class="pill dup" id="dupPill" style="display:none">重复 0</span>
+      <span class="pill" id="countPill">待整理 0</span>
+    </div>
+  </div>
+  <div class="sub" id="dirText">读取中…</div>
+  <div class="filters">
+    <button class="chip active" data-k="all">全部</button>
+    <button class="chip" data-k="image">图片</button>
+    <button class="chip" data-k="video">视频</button>
+    <button class="chip" data-k="dup">重复</button>
+  </div>
+</header>
+
+<main>
+  <div class="notice" id="notice" style="display:none"></div>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty" style="display:none">还没有待整理的文件</div>
+</main>
+
+<div class="bar">
+  <div class="bar1">
+    <span>已选 <b id="selCount">0</b> 个</span>
+    <span class="spacer"></span>
+    <button class="link" id="allBtn">全选</button>
+    <button class="link" id="clearBtn">清空</button>
+    <button class="link danger" id="delBtn">删除</button>
+  </div>
+  <div class="bar2">
+    <select id="target"><option value="">选择分类…</option></select>
+    <button class="primary" id="moveBtn" disabled>确认移动</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  var API = '/archive';
+  var token = '';
+  function pickToken() {
+    try { if (window.parent && window.parent.ApiClient && window.parent.ApiClient.accessToken) return window.parent.ApiClient.accessToken(); } catch (e) {}
+    try { if (window.ApiClient && window.ApiClient.accessToken) return window.ApiClient.accessToken(); } catch (e) {}
+    try {
+      var raw = window.localStorage.getItem('jellyfin_credentials');
+      if (raw) { var c = JSON.parse(raw); if (c.Servers && c.Servers[0] && c.Servers[0].AccessToken) return c.Servers[0].AccessToken; }
+    } catch (e) {}
+    return '';
+  }
+  token = pickToken();
+
+  function headers(json) {
+    var h = { 'Authorization': 'MediaBrowser Token=' + token };
+    if (json) { h['Content-Type'] = 'application/json'; }
+    return h;
+  }
+  function toast(msg, isErr) {
+    var el = document.getElementById('toast');
+    el.textContent = msg;
+    el.className = 'toast show' + (isErr ? ' err' : '');
+    clearTimeout(el._t);
+    el._t = setTimeout(function () { el.className = 'toast'; }, 2600);
+  }
+
+  function notice(html, isErr, retry) {
+    var el = document.getElementById('notice');
+    if (!el) { return; }
+    if (!html) { el.style.display = 'none'; el.innerHTML = ''; return; }
+    el.className = 'notice' + (isErr ? ' err' : '');
+    el.innerHTML = html + (retry ? '<br><button id="retryBtn">重新加载</button>' : '');
+    el.style.display = 'block';
+    if (retry) {
+      var b = document.getElementById('retryBtn');
+      if (b) { b.addEventListener('click', function () { location.reload(); }); }
+    }
+  }
+
+  function scoped(sel) {
+    return document.querySelectorAll('.archivePage ' + sel);
+  }
+
+  var items = [];
+  var selected = {};
+  var filter = 'all';
+
+  function visible() {
+    return items.filter(function (it) {
+      if (filter === 'all') { return true; }
+      if (filter === 'dup') { return !!it.dupid; }
+      return it.kind === filter;
+    });
+  }
+
+  function render() {
+    var grid = document.getElementById('grid');
+    var list = visible();
+    document.getElementById('empty').style.display = items.length ? 'none' : 'block';
+    grid.innerHTML = '';
+    list.forEach(function (it) {
+      var d = document.createElement('div');
+      d.className = 'cell' + (selected[it.name] ? ' sel' : '') + (it.dupid ? ' dup' : '');
+      d.setAttribute('data-name', it.name);
+      var inner = '';
+      if (it.kind === 'image') {
+        inner = '<img loading="lazy" decoding="async" src="' + it.thumb + '" alt="">';
+      } else if (it.kind === 'video') {
+        inner = '<img loading="lazy" decoding="async" src="' + it.thumb + '" alt=""'
+          + ' onerror="this.style.display=\'none\'">'
+          + '<div class="play">▶</div><div class="vtag">' + it.sizeText + '</div>';
+      } else {
+        inner = '<div class="play">▶</div><div class="vtag">' + it.sizeText + '</div>';
+      }
+      if (it.dupid) {
+        inner += '<div class="duptag">' + it.dupid.replace('d', '') + '</div>';
+      }
+      d.innerHTML = inner + '<div class="badge">✓</div>';
+      d.addEventListener('click', function () { toggle(it.name); });
+      grid.appendChild(d);
+    });
+    var n = Object.keys(selected).length;
+    document.getElementById('selCount').textContent = n;
+    document.getElementById('moveBtn').disabled = n === 0 || !document.getElementById('target').value;
+  }
+
+  function toggle(name) {
+    if (selected[name]) { delete selected[name]; } else { selected[name] = true; }
+    var el = document.querySelector('.archivePage .cell[data-name="' + name.replace(/"/g, '\\"') + '"]');
+    if (el) { el.classList.toggle('sel'); }
+    var n = Object.keys(selected).length;
+    document.getElementById('selCount').textContent = n;
+    document.getElementById('moveBtn').disabled = n === 0 || !document.getElementById('target').value;
+  }
+
+  function loadItems() {
+    notice('正在读取待整理文件…');
+    fetch(API + '/items', { headers: headers() })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (data) {
+        items = data.items || [];
+        document.getElementById('countPill').textContent = '待整理 ' + (data.count || 0);
+        var dp = document.getElementById('dupPill');
+        dp.textContent = '重复 ' + (data.dupCount || 0);
+        dp.style.display = (data.dupCount || 0) > 0 ? 'inline-block' : 'none';
+        document.getElementById('dirText').textContent = data.uploadDir || '';
+        selected = {};
+        notice('');
+        render();
+      })
+      .catch(function (e) {
+        var msg = '读取列表失败：' + e.message;
+        if (/401/.test(e.message)) {
+          msg = '读取列表失败：登录凭证未被接受（401）。<br>请完全退出 App 或浏览器后重新登录，再从菜单进入本页。';
+        }
+        notice(msg, true, true);
+      });
+  }
+
+  function loadTargets() {
+    fetch(API + '/targets', { headers: headers() })
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        var sel = document.getElementById('target');
+        sel.innerHTML = '<option value="">选择分类…</option>';
+        (data.targets || []).forEach(function (t) {
+          var o = document.createElement('option');
+          o.value = t.name;
+          o.textContent = t.name + (t.ready ? '' : '（盘未连接）');
+          if (!t.ready) { o.disabled = true; o.textContent = t.name + '（' + (t.path || '无路径') + ' 不可用）'; }
+          sel.appendChild(o);
+        });
+      })
+      .catch(function (e) { toast('读取分类失败：' + e.message, true); });
+  }
+
+  function loadDeleted() {
+    fetch(API + '/deleted', { headers: headers() })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        var el = document.getElementById('trashPill');
+        var n = d.count || 0;
+        el.textContent = '废片 ' + n;
+        el.style.display = n > 0 ? 'inline-block' : 'none';
+        el.setAttribute('data-count', n);
+      })
+      .catch(function () { });
+  }
+
+  document.getElementById('trashPill').addEventListener('click', function () {
+    var n = parseInt(this.getAttribute('data-count') || '0', 10);
+    if (!n) { return; }
+    if (!confirm('把回收站里的 ' + n + ' 个文件全部恢复到待整理？')) { return; }
+    fetch(API + '/restore', { method: 'POST', headers: headers(true), body: '{}' })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        toast('已恢复 ' + d.restored + ' 个');
+        loadItems();
+        loadDeleted();
+      })
+      .catch(function (e) { toast('恢复失败：' + e.message, true); });
+  });
+
+  document.getElementById('dupPill').addEventListener('click', function () {
+    var b = document.querySelector('.archivePage .chip[data-k="dup"]');
+    if (b) { b.click(); }
+  });
+
+  document.getElementById('delBtn').addEventListener('click', function () {
+    var files = Object.keys(selected);
+    if (!files.length) { return; }
+    if (!confirm('把选中的 ' + files.length + ' 个文件移到回收站？之后可以恢复。')) { return; }
+    fetch(API + '/delete', {
+      method: 'POST',
+      headers: headers(true),
+      body: JSON.stringify({ files: files })
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        toast('已移入回收站 ' + d.deleted + ' 个' + (d.failed ? '，失败 ' + d.failed : ''));
+        selected = {};
+        loadItems();
+        loadDeleted();
+      })
+      .catch(function (e) { toast('删除失败：' + e.message, true); });
+  });
+
+  scoped('.chip[data-k]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      scoped('.chip[data-k]').forEach(function (x) { x.classList.remove('active'); });
+      b.classList.add('active');
+      filter = b.getAttribute('data-k');
+      render();
+    });
+  });
+
+  document.getElementById('allBtn').addEventListener('click', function () {
+    visible().forEach(function (it) { selected[it.name] = true; });
+    render();
+  });
+  document.getElementById('clearBtn').addEventListener('click', function () { selected = {}; render(); });
+  document.getElementById('target').addEventListener('change', function () {
+    document.getElementById('moveBtn').disabled = Object.keys(selected).length === 0 || !this.value;
+  });
+
+  document.getElementById('moveBtn').addEventListener('click', function () {
+    var btn = this;
+    var target = document.getElementById('target').value;
+    var files = Object.keys(selected);
+    if (!files.length || !target) { return; }
+    btn.disabled = true; btn.classList.add('busy'); btn.textContent = '移动中…';
+    fetch(API + '/move', {
+      method: 'POST',
+      headers: headers(true),
+      body: JSON.stringify({ files: files, target: target })
+    })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, body: j }; }); })
+      .then(function (res) {
+        if (!res.ok) { throw new Error(res.body.message || '移动失败'); }
+        toast('已移动 ' + res.body.moved + ' 个到「' + res.body.target + '」' + (res.body.failed ? '，失败 ' + res.body.failed : ''));
+        btn.textContent = '确认移动';
+        btn.classList.remove('busy');
+        loadItems();
+      })
+      .catch(function (e) {
+        toast(e.message, true);
+        btn.textContent = '确认移动';
+        btn.classList.remove('busy');
+        btn.disabled = false;
+      });
+  });
+
+  if (!token) {
+    notice('没有取到登录令牌，页面无法读取文件。<br>请完全退出当前账号并重新登录，再从菜单进入。', true, true);
+  } else {
+    loadTargets();
+    loadItems();
+    loadDeleted();
+  }
+})();
+</script>
+</div>

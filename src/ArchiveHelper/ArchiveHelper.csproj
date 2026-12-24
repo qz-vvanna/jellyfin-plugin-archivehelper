@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>ArchiveHelper</AssemblyName>
+    <RootNamespace>Jellyfin.Plugin.ArchiveHelper</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <NoWarn>CS0162;CS0168;CS0219;CS0414;CS0649;CS8632</NoWarn>
+    <!-- 依赖 Jellyfin 服务器程序集：编译时用 -p:JellyfinDir=<你的 Jellyfin 安装目录> 指定 -->
+    <JellyfinDir Condition="'$(JellyfinDir)'==''"></JellyfinDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="*.cs" />
+    <EmbeddedResource Include="archive.html" LogicalName="Jellyfin.Plugin.ArchiveHelper.Pages.archive.html" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <Reference Include="MediaBrowser.Model"><HintPath>$(JellyfinDir)\MediaBrowser.Model.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="MediaBrowser.Common"><HintPath>$(JellyfinDir)\MediaBrowser.Common.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="MediaBrowser.Controller"><HintPath>$(JellyfinDir)\MediaBrowser.Controller.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Jellyfin.Data"><HintPath>$(JellyfinDir)\Jellyfin.Data.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="SkiaSharp"><HintPath>$(JellyfinDir)\SkiaSharp.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Microsoft.Extensions.Logging.Abstractions"><HintPath>$(JellyfinDir)\Microsoft.Extensions.Logging.Abstractions.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Microsoft.Extensions.Configuration.Abstractions"><HintPath>$(JellyfinDir)\Microsoft.Extensions.Configuration.Abstractions.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+
+</Project>
