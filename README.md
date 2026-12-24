@@ -21,7 +21,22 @@ Jellyfin 控制台侧边栏插件（与「媒体上传」同级），把「待�
 
 ## 安装
 
-1. 把 `dist/ArchiveHelper.dll`（以及 `meta.json`）放进 Jellyfin 的插件目录：
+**方式一：下载安装包（推荐，不用编译）**
+
+1. 打开 [Releases](https://github.com/qz-vvanna/jellyfin-plugin-archivehelper/releases) 下载 `ArchiveHelper-1.0.0.0.zip`
+2. 解压得到 `ArchiveHelper.dll` 与 `meta.json`，放进 Jellyfin 插件目录：
+
+   ```
+   <Jellyfin 程序数据目录>/plugins/ArchiveHelper/
+   ├── ArchiveHelper.dll
+   └── meta.json
+   ```
+
+3. 重启 Jellyfin，控制台侧边栏出现「分类归档」
+
+**方式二：取仓库内的文件**：用 `dist/ArchiveHelper.dll` 与仓库根目录的 `meta.json`，其余同上。
+
+下面的目录结构供参考：
 
    ```
    <Jellyfin 程序数据目录>/plugins/ArchiveHelper/

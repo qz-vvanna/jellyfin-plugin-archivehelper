@@ -1,0 +1,58 @@
+name: 问题反馈
+description: 报告分类归档插件在使用中遇到的问题
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        提交前请确认：**不要在反馈里粘贴服务器地址、端口、API 令牌、账号密码或个人目录路径**，日志里的这些内容请先删掉或替换成 `<已隐藏>`。
+  - type: input
+    id: jellyfin-version
+    attributes:
+      label: Jellyfin 版本
+      placeholder: 例如 10.10.7
+    validations:
+      required: true
+  - type: input
+    id: plugin-version
+    attributes:
+      label: 插件版本
+      placeholder: 例如 1.0.0.0
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: 服务器系统
+      options:
+        - Windows
+        - Linux
+        - Docker
+        - macOS
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: 现象描述
+      description: 你做了什么、预期是什么、实际发生了什么
+      placeholder: |
+        1. 打开「分类归档」页面
+        2. 选中 3 个视频文件
+        3. 点击归档
+        4. 预期：移动到视频库；实际：提示「失败」
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: 相关日志
+      description: 取自 Jellyfin 控制台 → 日志，注意删除路径与地址
+      render: shell
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: 确认
+      options:
+        - label: 我已检查反馈内容中不含服务器地址、令牌或账号密码
+          required: true
